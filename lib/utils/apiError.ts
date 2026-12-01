@@ -84,7 +84,9 @@ export function toFriendlyError(error: FetchBaseQueryError | SerializedError | u
     if (status === 400 && isApiErrorBody(data)) {
       return {
         kind: "validation",
-        message: "Please check the highlighted fields and try again.",
+        message:
+          data.message?.trim() ||
+          "Please check the highlighted fields and try again.",
         fieldErrors: data.errors,
       };
     }

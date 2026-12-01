@@ -27,7 +27,7 @@ export function SearchInput({
   }, []);
 
   return (
-    <label className="relative flex w-full items-center sm:w-72">
+    <label className="relative flex w-full items-center">
       <span className="sr-only">Search services by name</span>
       <FiSearch className="pointer-events-none absolute left-3 text-ink-faint" aria-hidden="true" />
       <input

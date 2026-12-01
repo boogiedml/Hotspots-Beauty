@@ -49,23 +49,6 @@ export function useServiceDiscoveryFilters() {
     [pathname, router, searchParams],
   );
 
-  const toggleCategory = useCallback(
-    (categoryId: string) => {
-      const next = state.categoryIds.includes(categoryId)
-        ? state.categoryIds.filter((id) => id !== categoryId)
-        : [...state.categoryIds, categoryId];
-      updateParams({ categories: next.length ? next.join(",") : null, page: null });
-    },
-    [state.categoryIds, updateParams],
-  );
-
-  const setPriceRange = useCallback(
-    (min: string, max: string) => {
-      updateParams({ minPrice: min || null, maxPrice: max || null, page: null });
-    },
-    [updateParams],
-  );
-
   const setSearch = useCallback(
     (value: string) => {
       updateParams({ q: value || null });
@@ -80,9 +63,25 @@ export function useServiceDiscoveryFilters() {
     [updateParams],
   );
 
+  const applyAdvancedFilters = useCallback(
+    (draft: { categoryIds: string[]; minPrice: string; maxPrice: string }) => {
+      updateParams({
+        categories: draft.categoryIds.length ? draft.categoryIds.join(",") : null,
+        minPrice: draft.minPrice || null,
+        maxPrice: draft.maxPrice || null,
+        page: null,
+      });
+    },
+    [updateParams],
+  );
+
   const clearFilters = useCallback(() => {
     router.push(pathname, { scroll: false });
   }, [pathname, router]);
+
+  const clearAdvancedFilters = useCallback(() => {
+    updateParams({ categories: null, minPrice: null, maxPrice: null, page: null });
+  }, [updateParams]);
 
   const apiRequest: ListServicesRequest = useMemo(() => {
     const filters: NonNullable<ListServicesRequest["filters"]> = {};
@@ -105,18 +104,20 @@ export function useServiceDiscoveryFilters() {
     };
   }, [state]);
 
-  const hasActiveFilters = Boolean(
-    state.categoryIds.length || state.minPrice || state.maxPrice || state.search,
-  );
+  const activeFilterCount =
+    state.categoryIds.length + (state.minPrice || state.maxPrice ? 1 : 0);
+
+  const hasActiveFilters = Boolean(activeFilterCount || state.search);
 
   return {
     state,
     apiRequest,
-    toggleCategory,
-    setPriceRange,
     setSearch,
     setPage,
+    applyAdvancedFilters,
     clearFilters,
+    clearAdvancedFilters,
+    activeFilterCount,
     hasActiveFilters,
   };
 }
